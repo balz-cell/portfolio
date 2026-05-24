@@ -3,9 +3,402 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portfolio — Retro</title>
-  <link rel="stylesheet" href="css/bootstrap.min.css">
-  <link rel="stylesheet" href="css/retro.css">
+  <title>Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,800;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --cream: #f5e6d3;
+      --cream-light: #faf0e6;
+      --terracotta: #c97b5d;
+      --terracotta-dark: #b06548;
+      --teal: #5d8a7d;
+      --gold: #d4a56a;
+      --brown: #5c4a3a;
+      --brown-light: #7a6452;
+      --muted: #a89888;
+      --border: #e8d5c0;
+      --shadow: rgba(92,74,58,0.1);
+    }
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background: var(--cream);
+      color: var(--brown);
+    }
+    h1, h2, h3, h4 { font-family: 'Playfair Display', serif; font-weight: 600; }
+
+    /* ENTRY OVERLAY */
+    #entry-overlay {
+      position: fixed; inset: 0;
+      background: var(--cream);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.8s, visibility 0.8s;
+      cursor: pointer;
+    }
+    #entry-overlay.hidden { opacity: 0; visibility: hidden; }
+    .entry-content { text-align: center; animation: pulse-glow 2s ease-in-out infinite; }
+    .entry-icon { font-size: 5rem; display: block; filter: sepia(0.3) saturate(0.7); }
+    .entry-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--terracotta); letter-spacing: 2px; }
+    .entry-sub { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 3px; color: var(--muted); margin-top: 0.5rem; }
+    .entry-play { display: inline-block; margin-top: 2rem; width: 70px; height: 70px; border: 2px solid var(--terracotta); border-radius: 50%; color: var(--terracotta); font-size: 1.8rem; line-height: 66px; transition: all 0.3s; }
+    .entry-content:hover .entry-play { background: var(--terracotta); color: #fff; }
+    @keyframes pulse-glow { 0%,100% { opacity: 0.7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.02); } }
+    .vinyl-ring { width: 200px; height: 200px; border-radius: 50%; border: 2px solid var(--border); margin: 0 auto 2rem; position: relative; animation: spin 8s linear infinite; }
+    .vinyl-ring::before { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 60px; height: 60px; border-radius: 50%; background: var(--terracotta); opacity: 0.3; }
+    .vinyl-ring::after { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 20px; height: 20px; border-radius: 50%; background: var(--gold); opacity: 0.5; }
+    @keyframes spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+
+    /* GRID LAYOUT */
+    .grid-container {
+      display: grid;
+      height: 100vh;
+      grid-template-columns: 2.2fr 1fr 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 0;
+    }
+    .tile {
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+    }
+    .tile-hero {
+      grid-row: 1 / 3;
+      grid-column: 1 / 2;
+      background: linear-gradient(135deg, var(--cream) 0%, var(--cream-light) 100%);
+      padding: 2.5rem;
+    }
+    .tile-about { grid-row: 1 / 2; grid-column: 2 / 3; background: #fff; }
+    .tile-skills { grid-row: 1 / 2; grid-column: 3 / 4; background: var(--cream-light); }
+    .tile-contact { grid-row: 1 / 2; grid-column: 4 / 5; background: #fff; }
+    .tile-projects { grid-row: 2 / 3; grid-column: 2 / 3; background: var(--cream-light); }
+    .tile-stats { grid-row: 2 / 3; grid-column: 3 / 4; background: #fff; }
+    .tile-social { grid-row: 2 / 3; grid-column: 4 / 5; background: var(--cream-light); }
+
+    /* HERO TILE */
+    .hero-photo {
+      width: 130px; height: 130px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--border);
+      margin-bottom: 1.2rem;
+      box-shadow: 0 10px 30px var(--shadow);
+    }
+    .hero-name {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .hero-name span { color: var(--terracotta); font-style: italic; }
+    .hero-subtitle {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--muted);
+      margin-top: 0.3rem;
+    }
+    .hero-tagline {
+      font-size: 0.9rem;
+      color: var(--brown-light);
+      line-height: 1.6;
+      margin-top: 0.8rem;
+      max-width: 300px;
+    }
+
+    /* TILE HEADERS */
+    .tile-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 2.5px;
+      color: var(--muted);
+      margin-bottom: 0.8rem;
+    }
+    .tile-title {
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    /* ABOUT */
+    .about-text {
+      font-size: 0.85rem;
+      line-height: 1.7;
+      color: var(--brown-light);
+    }
+
+    /* SKILLS */
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .skill-tag {
+      padding: 0.35rem 0.9rem;
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--brown);
+      transition: all 0.2s;
+    }
+    .skill-tag:hover {
+      border-color: var(--terracotta);
+      color: var(--terracotta);
+    }
+    .skill-item {
+      margin-bottom: 0.7rem;
+    }
+    .skill-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 500;
+      margin-bottom: 0.2rem;
+    }
+    .progress {
+      height: 5px;
+      background: var(--border);
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--terracotta);
+      transition: width 1.5s ease;
+    }
+    .progress-bar.teal { background: var(--teal); }
+    .progress-bar.gold { background: var(--gold); }
+
+    /* CONTACT */
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.5rem 0;
+      font-size: 0.8rem;
+      color: var(--brown);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .contact-item:hover { color: var(--terracotta); }
+    .contact-icon {
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    /* PROJECTS */
+    .project-item {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+    .project-item:last-child { border-bottom: none; }
+    .project-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      flex-shrink: 0;
+    }
+    .project-dot.teal { background: var(--teal); }
+    .project-dot.terra { background: var(--terracotta); }
+    .project-name { font-weight: 500; }
+    .project-cat { font-size: 0.7rem; color: var(--muted); }
+
+    /* STATS */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .stat-item { text-align: center; }
+    .stat-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--terracotta);
+    }
+    .stat-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    /* SOCIAL */
+    .social-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+    .social-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.6rem;
+      border: 1px solid var(--border);
+      text-decoration: none;
+      font-size: 0.75rem;
+      color: var(--brown);
+      transition: all 0.2s;
+    }
+    .social-link:hover {
+      border-color: var(--terracotta);
+      color: var(--terracotta);
+    }
+
+    /* FLOATING MUSIC PLAYER */
+    .music-float {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      width: 280px;
+      background: #fff;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 30px var(--shadow);
+      padding: 1rem;
+      z-index: 100;
+      transition: all 0.3s;
+    }
+    .music-float:hover {
+      border-color: var(--gold);
+      box-shadow: 0 12px 40px rgba(212,165,106,0.15);
+    }
+    .mf-header {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.6rem;
+    }
+    .mf-icon {
+      width: 32px; height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem;
+      color: var(--terracotta);
+    }
+    .mf-icon.spin { animation: spin 2s linear infinite; border-color: var(--terracotta); }
+    .mf-info { flex: 1; min-width: 0; }
+    .mf-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mf-artist {
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .mf-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.4rem;
+    }
+    .mf-btn {
+      width: 30px; height: 30px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--brown);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem;
+      transition: all 0.2s;
+    }
+    .mf-btn:hover { border-color: var(--terracotta); color: var(--terracotta); }
+    .mf-btn.play-mf {
+      width: 36px; height: 36px;
+      border-color: var(--terracotta);
+      color: var(--terracotta);
+    }
+    .mf-btn.play-mf:hover { background: var(--terracotta); color: #fff; }
+    .mf-progress {
+      height: 3px;
+      background: var(--border);
+      margin-top: 0.5rem;
+      cursor: pointer;
+      position: relative;
+    }
+    .mf-progress-fill {
+      height: 100%;
+      background: var(--terracotta);
+      width: 0%;
+      transition: width 0.2s linear;
+    }
+    .mf-time {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.6rem;
+      color: var(--muted);
+      font-family: monospace;
+      margin-top: 0.2rem;
+    }
+    .mf-volume {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 0.4rem;
+    }
+    .mf-volume label { font-size: 0.6rem; color: var(--muted); }
+    .mf-volume input {
+      flex: 1;
+      height: 3px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+    .mf-volume input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 10px; height: 10px;
+      background: var(--terracotta);
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+      .grid-container {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto;
+        height: 100vh;
+        overflow-y: auto;
+      }
+      .tile-hero { grid-row: auto; grid-column: 1 / 3; }
+      .tile-about { grid-column: 1 / 2; grid-row: auto; }
+      .tile-skills { grid-column: 2 / 3; grid-row: auto; }
+      .tile-contact { grid-column: 1 / 2; grid-row: auto; }
+      .tile-projects { grid-column: 2 / 3; grid-row: auto; }
+      .tile-stats { grid-column: 1 / 2; grid-row: auto; }
+      .tile-social { grid-column: 2 / 3; grid-row: auto; }
+      .music-float { width: 220px; bottom: 0.8rem; right: 0.8rem; }
+    }
+    @media (max-width: 600px) {
+      .grid-container { grid-template-columns: 1fr; }
+      .tile-hero, .tile-about, .tile-skills, .tile-contact,
+      .tile-projects, .tile-stats, .tile-social {
+        grid-column: 1;
+      }
+      .tile { padding: 1.2rem; }
+      .hero-photo { width: 90px; height: 90px; }
+      .hero-name { font-size: 1.5rem; }
+      .music-float { width: 200px; padding: 0.8rem; }
+    }
+  </style>
 </head>
 <body>
 
@@ -13,411 +406,236 @@
   <div class="entry-content">
     <div class="vinyl-ring"></div>
     <span class="entry-icon">🎵</span>
-    <div class="entry-title">Listening Room</div>
+    <div class="entry-title">Portfolio</div>
     <div class="entry-sub">klik di mana saja untuk masuk</div>
     <div class="entry-play">▶</div>
   </div>
 </div>
 
-<nav class="navbar navbar-expand-lg fixed-top">
-  <div class="container">
-    <a class="navbar-brand" href="#">Portfolio.</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navMenu">
-      <ul class="navbar-nav ms-auto">
-        <li class="nav-item"><a class="nav-link" href="#about">Tentang</a></li>
-        <li class="nav-item"><a class="nav-link" href="#skills">Keahlian</a></li>
-        <li class="nav-item"><a class="nav-link" href="#portfolio">Karya</a></li>
-        <li class="nav-item"><a class="nav-link" href="#music">Musik</a></li>
-        <li class="nav-item"><a class="nav-link" href="#contact">Kontak</a></li>
-      </ul>
+<div class="grid-container">
+
+  <div class="tile tile-hero">
+    <img src="https://i.pravatar.cc/400?img=11" alt="profile" class="hero-photo">
+    <div class="hero-name">Halo, <span>saya</span></div>
+    <div class="hero-subtitle">✦ frontend developer & designer</div>
+    <div class="hero-tagline">Membangun pengalaman digital yang estetik & fungsional dengan sentuhan retro modern.</div>
+  </div>
+
+  <div class="tile tile-about">
+    <div class="tile-label">✦ tentang</div>
+    <p class="about-text">
+      Seorang kreatif digital dengan kecintaan pada desain retro, tipografi yang berbicara, dan kode yang bersih. Berawal dari ketertarikan pada website era 90-an, saya merancang situs modern dengan jiwa nostalgia.
+    </p>
+  </div>
+
+  <div class="tile tile-skills">
+    <div class="tile-label">✦ keahlian</div>
+    <div class="skill-item">
+      <div class="skill-header"><span>HTML & CSS</span><span>95%</span></div>
+      <div class="progress"><div class="progress-bar" style="width:95%"></div></div>
+    </div>
+    <div class="skill-item">
+      <div class="skill-header"><span>JavaScript</span><span>85%</span></div>
+      <div class="progress"><div class="progress-bar teal" style="width:85%"></div></div>
+    </div>
+    <div class="skill-item">
+      <div class="skill-header"><span>React / Vue</span><span>80%</span></div>
+      <div class="progress"><div class="progress-bar gold" style="width:80%"></div></div>
     </div>
   </div>
-</nav>
 
-<section class="hero" id="home">
-  <div class="container">
-    <div class="row align-items-center">
-      <div class="col-lg-6 order-lg-1 order-2">
-        <div class="fade-in">
-          <p class="hero-subtitle">✦ frontend developer & designer</p>
-          <h1 class="hero-name">Halo, saya<br><span>Nama Kamu</span></h1>
-          <p class="hero-title">Membangun pengalaman digital yang estetik & fungsional</p>
-          <p class="hero-desc">
-            Saya seorang pengembang web yang gemar menciptakan antarmuka yang indah, 
-            responsif, dan penuh karakter. Dengan sentuhan retro modern, saya hadirkan 
-            karya yang beda dari yang lain.
-          </p>
-          <div class="d-flex gap-3 flex-wrap">
-            <a href="#portfolio" class="btn-retro">Lihat Karya</a>
-            <a href="#contact" class="btn-retro btn-retro-outline">Hubungi Saya</a>
-          </div>
-        </div>
-      </div>
-      <div class="col-lg-4 offset-lg-1 order-lg-2 order-1 text-center">
-        <div class="fade-in">
-          <img src="https://i.pravatar.cc/400?img=11" alt="profile" class="hero-photo" id="profileImg">
-        </div>
-      </div>
+  <div class="tile tile-contact">
+    <div class="tile-label">✦ kontak</div>
+    <a href="mailto:femesgaesdesta@gmail.com" class="contact-item">
+      <span class="contact-icon">✉</span>
+      <span>femesgaesdesta@gmail.com</span>
+    </a>
+    <a href="https://instagram.com/superheroiqn" target="_blank" class="contact-item">
+      <span class="contact-icon">📷</span>
+      <span>@superheroiqn</span>
+    </a>
+  </div>
+
+  <div class="tile tile-projects">
+    <div class="tile-label">✦ karya</div>
+    <div class="project-item">
+      <span class="project-dot"></span>
+      <div><div class="project-name">Dashboard Analitik</div><div class="project-cat">web app</div></div>
+    </div>
+    <div class="project-item">
+      <span class="project-dot teal"></span>
+      <div><div class="project-name">Kopi Nusantara</div><div class="project-cat">brand & website</div></div>
+    </div>
+    <div class="project-item">
+      <span class="project-dot terra"></span>
+      <div><div class="project-name">Retro Music Player</div><div class="project-cat">mobile app</div></div>
     </div>
   </div>
-</section>
 
-<section class="section section-alt" id="about">
-  <div class="container">
-    <div class="text-center fade-in">
-      <p class="section-tag">✦ tentang saya</p>
-      <h2 class="section-title">Siapa <span class="italic">Saya?</span></h2>
-      <p class="section-desc">
-        Seorang kreatif digital dengan kecintaan pada desain retro, tipografi yang 
-        berbicara, dan kode yang bersih.
-      </p>
-    </div>
-    <div class="row mt-5">
-      <div class="col-lg-6 fade-in">
-        <p class="about-text">
-          Berawal dari ketertarikan pada website-website era 90-an yang penuh warna 
-          dan kepribadian, saya mulai merancang situs modern dengan jiwa nostalgia. 
-          Setiap baris kode saya tulis dengan hati-hati — menyeimbangkan estetika 
-          vintage dengan performa masa kini.
-        </p>
-        <p class="about-text">
-          Di luar coding, saya menikmati kopi hitam, mendengarkan piringan hitam, 
-          dan mengoleksi font-font lawas. Prinsip saya: <em>less noise, more soul</em>.
-        </p>
+  <div class="tile tile-stats">
+    <div class="tile-label">✦ statistik</div>
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-number">3+</div>
+        <div class="stat-label">tahun pengalaman</div>
       </div>
-      <div class="col-lg-5 offset-lg-1 fade-in">
-        <div class="mb-3">
-          <p class="about-label">nama</p>
-          <p class="about-value">Nama Kamu</p>
-        </div>
-        <div class="mb-3">
-          <p class="about-label">domisili</p>
-          <p class="about-value">Indonesia</p>
-        </div>
-        <div class="mb-3">
-          <p class="about-label">spesialisasi</p>
-          <p class="about-value">Frontend Development · UI Design</p>
-        </div>
-        <div class="mb-3">
-          <p class="about-label">pengalaman</p>
-          <p class="about-value">3+ tahun</p>
-        </div>
+      <div class="stat-item">
+        <div class="stat-number">15+</div>
+        <div class="stat-label">proyek selesai</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">20+</div>
+        <div class="stat-label">teknologi dikuasai</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">100%</div>
+        <div class="stat-label">dedikasi</div>
       </div>
     </div>
   </div>
-</section>
 
-<section class="section" id="skills">
-  <div class="container">
-    <div class="text-center fade-in">
-      <p class="section-tag">✦ keahlian</p>
-      <h2 class="section-title">Yang Saya <span class="italic">Kuasai</span></h2>
-      <p class="section-desc">Beberapa teknologi dan tools yang saya gunakan sehari-hari.</p>
-    </div>
-    <div class="row mt-4">
-      <div class="col-lg-6 fade-in">
-        <div class="skill-item">
-          <div class="skill-header"><span>HTML & CSS</span><span>95%</span></div>
-          <div class="progress"><div class="progress-bar" style="width:95%"></div></div>
-        </div>
-        <div class="skill-item">
-          <div class="skill-header"><span>JavaScript</span><span>85%</span></div>
-          <div class="progress"><div class="progress-bar teal" style="width:85%"></div></div>
-        </div>
-        <div class="skill-item">
-          <div class="skill-header"><span>React / Vue</span><span>80%</span></div>
-          <div class="progress"><div class="progress-bar gold" style="width:80%"></div></div>
-        </div>
-      </div>
-      <div class="col-lg-6 fade-in">
-        <div class="skill-item">
-          <div class="skill-header"><span>UI / UX Design</span><span>85%</span></div>
-          <div class="progress"><div class="progress-bar teal" style="width:85%"></div></div>
-        </div>
-        <div class="skill-item">
-          <div class="skill-header"><span>Bootstrap / Tailwind</span><span>90%</span></div>
-          <div class="progress"><div class="progress-bar gold" style="width:90%"></div></div>
-        </div>
-        <div class="skill-item">
-          <div class="skill-header"><span>Git & Github</span><span>75%</span></div>
-          <div class="progress"><div class="progress-bar" style="width:75%"></div></div>
-        </div>
-      </div>
+  <div class="tile tile-social">
+    <div class="tile-label">✦ sosial</div>
+    <div class="social-grid">
+      <a href="https://instagram.com/superheroiqn" target="_blank" class="social-link">📷 Instagram</a>
+      <a href="https://github.com/" target="_blank" class="social-link">🐙 GitHub</a>
+      <a href="https://open.spotify.com/" target="_blank" class="social-link">🎵 Spotify</a>
+      <a href="mailto:femesgaesdesta@gmail.com" class="social-link">✉ Email</a>
     </div>
   </div>
-</section>
 
-<section class="section section-alt" id="portfolio">
-  <div class="container">
-    <div class="text-center fade-in">
-      <p class="section-tag">✦ portofolio</p>
-      <h2 class="section-title">Karya <span class="italic">Terpilih</span></h2>
-      <p class="section-desc">Beberapa proyek yang pernah saya kerjakan dengan sepenuh hati.</p>
-    </div>
-    <div class="row g-4 mt-3">
-      <div class="col-md-6 col-lg-4 fade-in">
-        <div class="portfolio-card">
-          <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop" alt="project 1">
-          <div class="portfolio-body">
-            <span class="portfolio-tag">web app</span>
-            <span class="portfolio-tag">react</span>
-            <h5>Dashboard Analitik</h5>
-            <p>Platform visualisasi data real-time dengan grafik interaktif.</p>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-6 col-lg-4 fade-in">
-        <div class="portfolio-card">
-          <img src="https://images.unsplash.com/photo-1522542550221-31fd19575a2d?w=600&h=400&fit=crop" alt="project 2">
-          <div class="portfolio-body">
-            <span class="portfolio-tag">design</span>
-            <span class="portfolio-tag">ui/ux</span>
-            <h5>Kopi Nusantara</h5>
-            <p>Brand identity dan website untuk kedai kopi lokal bernuansa vintage.</p>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-6 col-lg-4 fade-in">
-        <div class="portfolio-card">
-          <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&h=400&fit=crop" alt="project 3">
-          <div class="portfolio-body">
-            <span class="portfolio-tag">mobile</span>
-            <span class="portfolio-tag">flutter</span>
-            <h5>Retro Music Player</h5>
-            <p>Aplikasi pemutar musik dengan tampilan Walkman era 80-an.</p>
-          </div>
-        </div>
-      </div>
+</div>
+
+<!-- FLOATING MUSIC PLAYER -->
+<div class="music-float" id="musicFloat">
+  <div class="mf-header">
+    <div class="mf-icon" id="mfIcon">♪</div>
+    <div class="mf-info">
+      <div class="mf-title" id="mfTitle">—</div>
+      <div class="mf-artist" id="mfArtist">pilih lagu</div>
     </div>
   </div>
-</section>
-
-<section class="section music-section" id="music">
-  <div class="container">
-    <div class="text-center fade-in">
-      <p class="section-tag">✦ temani saya</p>
-      <h2 class="section-title">Lagu <span class="italic">Pilihan</span></h2>
-      <p class="section-desc">Beberapa teman setia yang menemani saya saat berkarya.</p>
-    </div>
-    <div class="row justify-content-center mt-4">
-      <div class="col-lg-10 fade-in">
-        <div class="cassette-player" id="player">
-          <div class="cassette-reels">
-            <div class="reel" id="reelL"></div>
-            <div class="reel" id="reelR"></div>
-          </div>
-          <div class="song-info">
-            <div class="song-title" id="songTitle">—</div>
-            <div class="song-artist" id="songArtist">pilih lagu</div>
-          </div>
-          <div class="player-progress">
-            <div class="player-progress-bar" id="progressBar">
-              <div class="player-progress-fill" id="progressFill"></div>
-            </div>
-          </div>
-          <div class="player-time">
-            <span id="timeCurrent">0:00</span>
-            <span id="timeTotal">0:00</span>
-          </div>
-          <div class="player-controls">
-            <button class="ctrl-btn" id="prevBtn" title="sebelumnya">⏮</button>
-            <button class="ctrl-btn play-btn" id="playBtn" title="putar/jeda">▶</button>
-            <button class="ctrl-btn" id="nextBtn" title="selanjutnya">⏭</button>
-          </div>
-          <div class="volume-wrap">
-            <label>vol</label>
-            <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.05" value="0.7">
-          </div>
-          <div class="playlist" id="playlist"></div>
-        </div>
-      </div>
-    </div>
+  <div class="mf-controls">
+    <button class="mf-btn" id="mfPrev">⏮</button>
+    <button class="mf-btn play-mf" id="mfPlay">▶</button>
+    <button class="mf-btn" id="mfNext">⏭</button>
   </div>
-</section>
-
-<section class="section" id="contact">
-  <div class="container">
-    <div class="text-center fade-in">
-      <p class="section-tag">✦ kontak</p>
-      <h2 class="section-title">Mari <span class="italic">Berkolaborasi</span></h2>
-      <p class="section-desc">Punya proyek menarik? Jangan ragu untuk menghubungi saya.</p>
-    </div>
-    <div class="row justify-content-center mt-4 g-3">
-      <div class="col-md-6 col-lg-4 fade-in">
-        <a href="mailto:femesgaesdesta@gmail.com" class="contact-link">
-          <span class="icon">✉</span>
-          <span>femesgaesdesta@gmail.com</span>
-        </a>
-      </div>
-      <div class="col-md-6 col-lg-4 fade-in">
-        <a href="https://instagram.com/superheroiqn" target="_blank" class="contact-link">
-          <span class="icon">📷</span>
-          <span>@superheroiqn</span>
-        </a>
-      </div>
-    </div>
+  <div class="mf-progress" id="mfProgress">
+    <div class="mf-progress-fill" id="mfProgressFill"></div>
   </div>
-</section>
-
-<footer class="footer">
-  <div class="container">
-    <div class="row align-items-center">
-      <div class="col-md-6 text-center text-md-start mb-2 mb-md-0">
-        &copy; 2026 — dibuat dengan ❤ dan kopi hitam
-      </div>
-      <div class="col-md-6 text-center text-md-end social">
-        <a href="https://instagram.com/superheroiqn" target="_blank">📷</a>
-        <a href="https://twitter.com/" target="_blank">🐦</a>
-        <a href="https://open.spotify.com/" target="_blank">🎵</a>
-      </div>
-    </div>
+  <div class="mf-time">
+    <span id="mfCurrent">0:00</span>
+    <span id="mfTotal">0:00</span>
   </div>
-</footer>
+  <div class="mf-volume">
+    <label>vol</label>
+    <input type="range" id="mfVolume" min="0" max="1" step="0.05" value="0.7">
+  </div>
+</div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-// === MUSIC PLAYLIST ===
 const tracks = [
   { file: 'music/bodypatapata.mp3', title: 'Bodypatapata', artist: 'Faris Adam & Diva Aurel' },
 ];
 
-let currentTrack = 0;
-let isPlaying = false;
-let audio = new Audio();
+let current = 0;
+let playing = false;
+const audio = new Audio();
 
-const playBtn = document.getElementById('playBtn');
-const prevBtn = document.getElementById('prevBtn');
-const nextBtn = document.getElementById('nextBtn');
-const progressFill = document.getElementById('progressFill');
-const progressBar = document.getElementById('progressBar');
-const timeCurrent = document.getElementById('timeCurrent');
-const timeTotal = document.getElementById('timeTotal');
-const songTitle = document.getElementById('songTitle');
-const songArtist = document.getElementById('songArtist');
-const playlistEl = document.getElementById('playlist');
-const reelL = document.getElementById('reelL');
-const reelR = document.getElementById('reelR');
-const volumeSlider = document.getElementById('volumeSlider');
+const mfPlay = document.getElementById('mfPlay');
+const mfPrev = document.getElementById('mfPrev');
+const mfNext = document.getElementById('mfNext');
+const mfTitle = document.getElementById('mfTitle');
+const mfArtist = document.getElementById('mfArtist');
+const mfIcon = document.getElementById('mfIcon');
+const mfProgress = document.getElementById('mfProgress');
+const mfProgressFill = document.getElementById('mfProgressFill');
+const mfCurrent = document.getElementById('mfCurrent');
+const mfTotal = document.getElementById('mfTotal');
+const mfVolume = document.getElementById('mfVolume');
 const overlay = document.getElementById('entry-overlay');
 
-function buildPlaylist() {
-  playlistEl.innerHTML = '';
-  tracks.forEach((t, i) => {
-    const div = document.createElement('div');
-    div.className = 'playlist-item' + (i === currentTrack ? ' active' : '');
-    div.innerHTML = `
-      <span class="num">${String(i + 1).padStart(2, '0')}</span>
-      <span class="pl-icon">${i === currentTrack && isPlaying ? '▶' : '♪'}</span>
-      <span class="pl-title">${t.title}</span>
-      <span class="pl-artist" style="color:var(--muted);font-size:0.75rem;">${t.artist}</span>
-    `;
-    div.addEventListener('click', () => { if (i !== currentTrack) { currentTrack = i; loadTrack(); play(); } });
-    playlistEl.appendChild(div);
-  });
-}
-
-function formatTime(s) {
+function fmt(s) {
   if (isNaN(s) || !isFinite(s)) return '0:00';
   const m = Math.floor(s / 60);
   const sec = Math.floor(s % 60);
   return m + ':' + String(sec).padStart(2, '0');
 }
 
-function loadTrack() {
-  audio.src = tracks[currentTrack].file;
+function load(i) {
+  current = i;
+  audio.src = tracks[i].file;
   audio.load();
-  songTitle.textContent = tracks[currentTrack].title;
-  songArtist.textContent = tracks[currentTrack].artist;
-  buildPlaylist();
+  mfTitle.textContent = tracks[i].title;
+  mfArtist.textContent = tracks[i].artist;
 }
 
 function play() {
   audio.play().then(() => {
-    isPlaying = true;
-    playBtn.textContent = '⏸';
-    reelL.classList.add('spinning');
-    reelR.classList.add('spinning');
-    buildPlaylist();
+    playing = true;
+    mfPlay.textContent = '⏸';
+    mfIcon.classList.add('spin');
+    mfIcon.textContent = '♫';
   }).catch(() => {});
 }
 
 function pause() {
   audio.pause();
-  isPlaying = false;
-  playBtn.textContent = '▶';
-  reelL.classList.remove('spinning');
-  reelR.classList.remove('spinning');
-  buildPlaylist();
+  playing = false;
+  mfPlay.textContent = '▶';
+  mfIcon.classList.remove('spin');
+  mfIcon.textContent = '♪';
 }
 
-function togglePlay() {
-  if (isPlaying) pause();
+function toggle() {
+  if (playing) pause();
   else play();
 }
 
-function nextTrack() {
-  currentTrack = (currentTrack + 1) % tracks.length;
-  loadTrack();
-  if (isPlaying) play();
+function next() {
+  current = (current + 1) % tracks.length;
+  load(current);
+  if (playing) play();
 }
 
-function prevTrack() {
-  currentTrack = (currentTrack - 1 + tracks.length) % tracks.length;
-  loadTrack();
-  if (isPlaying) play();
+function prev() {
+  current = (current - 1 + tracks.length) % tracks.length;
+  load(current);
+  if (playing) play();
 }
 
 function seek(e) {
-  const rect = progressBar.getBoundingClientRect();
-  const pct = (e.clientX - rect.left) / rect.width;
-  audio.currentTime = pct * audio.duration;
+  const rect = mfProgress.getBoundingClientRect();
+  audio.currentTime = ((e.clientX - rect.left) / rect.width) * audio.duration;
 }
 
-// audio events
 audio.addEventListener('timeupdate', () => {
   if (audio.duration) {
     const pct = (audio.currentTime / audio.duration) * 100;
-    progressFill.style.width = pct + '%';
-    timeCurrent.textContent = formatTime(audio.currentTime);
-    timeTotal.textContent = formatTime(audio.duration);
+    mfProgressFill.style.width = pct + '%';
+    mfCurrent.textContent = fmt(audio.currentTime);
+    mfTotal.textContent = fmt(audio.duration);
   }
 });
 
-audio.addEventListener('ended', nextTrack);
+audio.addEventListener('ended', next);
+audio.addEventListener('loadedmetadata', () => { mfTotal.textContent = fmt(audio.duration); });
 
-audio.addEventListener('loadedmetadata', () => {
-  timeTotal.textContent = formatTime(audio.duration);
-});
+mfPlay.addEventListener('click', toggle);
+mfNext.addEventListener('click', next);
+mfPrev.addEventListener('click', prev);
+mfProgress.addEventListener('click', seek);
 
-// events
-playBtn.addEventListener('click', togglePlay);
-nextBtn.addEventListener('click', nextTrack);
-prevBtn.addEventListener('click', prevTrack);
-progressBar.addEventListener('click', seek);
+mfVolume.addEventListener('input', () => { audio.volume = mfVolume.value; });
 
-volumeSlider.addEventListener('input', () => {
-  audio.volume = volumeSlider.value;
-});
-
-// overlay click — unlock audio + autoplay
 overlay.addEventListener('click', () => {
   overlay.classList.add('hidden');
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
   if (ctx.state === 'suspended') ctx.resume();
-  loadTrack();
+  load(0);
   play();
   setTimeout(() => overlay.remove(), 900);
 });
-
-// scroll fade
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
-}, { threshold: 0.1 });
-
-document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
 </script>
 </body>
 </html>
